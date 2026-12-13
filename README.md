@@ -2,6 +2,10 @@
 
 **Pedal Harp Simulator** for composers, harpists, and the simply curious. Whether you're writing for the harp without one to hand, exploring its glissandi and voicings, learning how the pedals work, or just enjoy the sound of the instrument, [Glissie](https://harpbelle.github.io/glissie/) is for you.
 
+**A reference for what the harp can and can't gliss.** The presets come from an exhaustive search of all 2,187 possible pedal settings. They include every one that can gliss any of 27 scale and chord types: 360 unique pedal configurations in total. If one of those scales or chords isn't listed on a given root (under any spelling), the harp can't gliss it.
+
+Glissie can be installed as an app from your browser, and works offline once loaded.
+
 ## What it does
 
 - **Pedal board** D C B for the left foot, E F G A for the right, with flat (up) / natural (middle) / sharp (down) positions. Click to bounce a pedal through its positions, or drag it.
@@ -14,15 +18,15 @@
 - **Notation preview** shows your current selection on a grand staff, marked with the standard sign for each technique.
 - **Live pedalling**: move a pedal mid-glissando and hear the pitch change immediately, just like the real instrument.
 - **Adjustable tuning**: set the reference pitch anywhere from A = 430 to 450 Hz.
-- **27 preset scale & chord types** (majors, minors, hexatonics, pentatonics, the Japanese scales, the 7th chords, whole tone, and more), each computed for every root that is gliss-possible on a pedal harp; the configurations are derived by exhaustive search, so the app doubles as a reference for what the instrument can and can't gliss.
+- **27 preset scale & chord types** (majors, minors, hexatonics, pentatonics, the Japanese scales, the 7th chords, whole tone, and more), each computed for every root that is gliss-possible on a pedal harp.
 - **Save, import, and export** your own custom pedal configurations to share with other users.
 - **Real sampled harp**: plucked tone from VCSL (CC0), plus harmonics, près de la table, nail, xylophonic, and étouffé recorded on a concert harp by the author (CC0), with an adjustable sostenuto wash.
 - **Light and dark themes**.
 
 ## Notes
 
-- **Flat preference**: If a preset scale has multiple pedal configurations that result an enharmonically equivalent pitch class, flat preference is applied i.e. the pedal configuration with the most number of flats is used in the preset for the default scale.
-- **Alternate configurations**: Multiple pedal configurations that result in an enharmonically equivalent pitch classes are all included as alternative configurations.
+- **Flat preference**: If a preset scale has multiple pedal configurations that result in an enharmonically equivalent pitch class, flat preference is applied i.e. the pedal configuration with the most number of flats is used in the preset for the default scale.
+- **Alternate configurations**: Multiple pedal configurations that result in an enharmonically equivalent pitch class are all included as alternative configurations.
 - **Out-of-order configurations**: Some pedal configurations result in notes playing out of order even if all the notes belong to that scale. Those are labelled with a warning sign.
 
 ## Credits

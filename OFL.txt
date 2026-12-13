@@ -1,6 +1,10 @@
 Copyright © 2021, Steinberg Media Technologies GmbH (http://www.steinberg.net/),
 with Reserved Font Name "Bravura".
 
+Copyright 2009 The Italianno Project Authors (https://github.com/googlefonts/italianno)
+
+Copyright 2004-2021 The Ephesis Project Authors (https://github.com/googlefonts/ephesis)
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://scripts.sil.org/OFL
@@ -8,9 +12,8 @@ https://scripts.sil.org/OFL
 Glissie embeds outlines extracted from the Bravura font (its clefs, noteheads,
 accidentals, and technique signs) as SVG paths. Those outlines are a derivative
 of the Font Software and are covered by this license. The display fonts
-"Italianno" and "Ephesis" are loaded at run time from Google Fonts and are not
-distributed with Glissie; both are likewise licensed under the SIL Open Font
-License, Version 1.1.
+"Italianno" and "Ephesis" are distributed with Glissie as the Latin subset files
+served by Google Fonts (in src/fonts/), and are covered by this license.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

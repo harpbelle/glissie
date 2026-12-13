@@ -48,6 +48,7 @@ License, Version 1.1. The full license text and font copyright notice are in
 the accompanying OFL.txt file.
 https://github.com/steinbergmedia/bravura
 
-The display fonts "Italianno" and "Ephesis" (title and subtitle) are loaded at
-run time from Google Fonts and are not distributed with this software; both are
-licensed under the SIL Open Font License, Version 1.1 (see OFL.txt).
+The display fonts "Italianno" and "Ephesis" (title and subtitle) are
+distributed with this software as the Latin subset files served by Google Fonts
+(in src/fonts/). Both are licensed under the SIL Open Font License, Version 1.1;
+their copyright notices and the full license text are in OFL.txt.

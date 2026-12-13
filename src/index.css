@@ -1,3 +1,18 @@
+/* Title and subtitle fonts, bundled (Latin subset) so they work offline from the
+   first visit. SIL OFL 1.1, see OFL.txt. */
+@font-face {
+  font-family: "Italianno";
+  src: url("./fonts/italianno-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Ephesis";
+  src: url("./fonts/ephesis-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
 * { box-sizing: border-box; }
 
 html, body {
