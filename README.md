@@ -2,7 +2,7 @@
 
 **Pedal Harp Simulator** for composers, harpists, and the simply curious. Whether you're writing for the harp without one to hand, exploring its glissandi and voicings, learning how the pedals work, or just enjoy the sound of the instrument, [Glissie](https://harpbelle.github.io/glissie/) is for you.
 
-**A reference for what the harp can and can't gliss.** The presets come from an exhaustive search of all 2,187 possible pedal settings. They include every one that can gliss any of 27 scale and chord types: 360 unique pedal configurations in total. If one of those scales or chords isn't listed on a given root (under any spelling), the harp can't gliss it.
+**A reference for which scales and chords the pedals can set up for a glissando.** The presets come from an exhaustive search of all 2,187 possible pedal settings across 27 scale and chord types. That gives 533 selectable configurations, from 360 unique pedal settings, since some share the same pedals (C major and A natural minor, for example). If a scale or chord isn't listed on a given root (under any spelling), no pedal setting can produce it in standard tuning (C major with all pedals in the middle).
 
 Glissie can be installed as an app from your browser, and works offline once loaded.
 
@@ -14,7 +14,7 @@ Glissie can be installed as an app from your browser, and works offline once loa
 - **Chord mode** plays notes selected from a 47-string grid, as a block chord or broken / arpeggiated, with an optional note limit and hand span limit.
 - **Live mode** turns the string grid into a playable instrument: tap or click strings to sound them, with multi-touch.
 - **Glissando mode** slides between two notes at 0.5 to 40 notes per second, ascending, descending, or both.
-- **Six playing techniques**: plucked tone, harmonics, près de la table, nail, xylophonic, and étouffé, each with its own sampled sound and playable range. Glissando offers the three that suit a slide (plucked, près de la table, and nail).
+- **Six playing techniques**: plucked tone, harmonics, près de la table, nail, xylophonic, and étouffé, each with its own sampled sound and playable range. Glissando is only available for plucked, près de la table, and nail.
 - **Notation preview** shows your current selection on a grand staff, marked with the standard sign for each technique.
 - **Live pedalling**: move a pedal mid-glissando and hear the pitch change immediately, just like the real instrument.
 - **Adjustable tuning**: set the reference pitch anywhere from A = 430 to 450 Hz.
