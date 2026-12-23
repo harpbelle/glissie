@@ -1584,30 +1584,13 @@ function onsetsOf(entries) {
 // pair 5G# (wire G string, sharp) and 5A♭ (gut A string, flat) — identical in
 // pitch — collapse to one sound. The self-recorded banks carry a 5G♭ (wire)
 // and a 5A♭ (gut) either side of the gap, so 5G# draws the wire sample shifted
-// up and 5A♭ the gut sample directly. Strings above 5A (Savarez vs Nycor) are
-// treated as one zone; that boundary's timbre change is minor.
+// up and 5A♭ the gut sample directly. Strings above 5A are treated as one zone.
 const WIRE_HI_IDX = IDX["5G"];   // highest wire string index
 const WIRE_SAMPLE_MAX = 43;      // string-pitch keys <= this are wire recordings
-// Second boundary, PLUCK BANK ONLY: string MATERIAL again, for the same reason
-// as wire/gut. Yijun's 5A♭ and 5C♭ are Savarez Alliance KF; VCSL 55 is very
-// likely gut, so 44/47 against 55 is a material change, not merely a different
-// instrument — audibly the same class of seam the wire/gut split exists to
-// keep off a single string. Left to nearest pitch alone it would land mid-
-// string: 5E♭ and 5D# are the same sounding pitch and equidistant from both
-// samples, so they collapsed onto one recording and 5E♭ came out 4 semitones
-// up from KF while the 5E natural beside it was gut — Yijun heard that plainly.
-// Splitting by STRING puts the seam at 5D|5E, exactly as the wire/gut boundary
-// separates 5G# from 5A♭: 5D# keeps Yijun's 5C♭, 5E♭ takes VCSL 55 alongside
-// its own 5E. Nothing is lost in pitch terms — both were the same 4-semitone
-// shift. ⚠ The self-recorded technique banks are one harp with one set of
-// strings, so this boundary must NOT apply to them (Yijun's call).
-const KF_HI_IDX = IDX["5D"];     // highest string served by Yijun's KF pluck notes
-const KF_SAMPLE_MAX = 47;        // ...and the highest key of those notes
 // Boundary lists per bank. Each entry is [last string index below the split,
 // last sample key below the split]; a sample may serve a string only if it
 // falls on the same side of EVERY boundary the bank declares.
 const SPLITS_ONE_HARP = [[WIRE_HI_IDX, WIRE_SAMPLE_MAX]];
-const SPLITS_PLUCK = [[WIRE_HI_IDX, WIRE_SAMPLE_MAX], [KF_HI_IDX, KF_SAMPLE_MAX]];
 // Nearest recorded sample to `target`, restricted to the played string's
 // zone. keyOffset lets banks whose keys are the *sounding* pitch (harmonics:
 // an octave above the string) shift the splits accordingly.
@@ -1879,25 +1862,15 @@ const techRange = tech => TECH_RANGE[tech] || [0, 46];
 // Scale/Arpeggio play-speed ceiling (notes/s) for the self-recorded sample
 // techniques; unlisted techniques keep the normal 20 notes/s slider maximum.
 const SCALE_SPEED_CAP = { harm: 4, xylo: 4, pdlt: 4, nail: 4, etouf: 4 };
-// Per-sample gain trims for the VCSL pluck bank. VCSL normalized PEAKS (all
-// ~0.8) rather than energy, so the recordings are audibly uneven: sample 69 is
-// weak in both attack and body (0-200 ms RMS 0.166 and 0.2-1 s 0.047, against
-// ~0.29 / ~0.13 for 62 and 76 either side) while 76 and 83 are hot. Since 69
-// serves strings 3G-3C and 76 serves 3D/3E, that produced a 4.6 dB step right
-// at 3C→3D — the seam Yijun heard as "everything from 3D up is louder".
-// These trims flatten the mid register to a 1.6 dB worst step, measured on a
-// 300 ms window (what the ear judges in a run, rather than the full decay).
-// Keyed by sample midi; applies only to the default pluck bank — the
-// self-recorded banks were level-matched as a set during processing.
-// 44 and 47 are the two self-recorded notes that replaced VCSL 48 (see
-// samples/harp.js). They are peak-normalised to −0.3 dB, which is hotter than
-// VCSL's ~0.8 peaks, yet they still measured 2.9 dB (44) and 1.1-1.3 dB (47)
-// BELOW what 48 delivered to the same strings — peak says nothing about body.
-// These trims put the loudness contour of 5A-5D back exactly where 48 left it
-// (within 0.15 dB), so the swap changes attack and timbre only. Deliberately
-// not used to also flatten the pre-existing +2.1 dB step at 5G→5A: that step
-// comes from sample 41 and predates this change.
-const HARP_TRIMS = { 44: 1.4, 47: 1.15, 62: 1.3, 69: 2.6, 76: 0.9, 83: 1.15 };
+// Per-sample gain trims for the pluck bank (Yijun's own recordings, Dec 2026).
+// Peak normalisation says nothing about how loud a note SOUNDS, so each sample
+// is matched on A-weighted (hearing-weighted) level over its first 300 ms (what
+// the ear judges in a run) to a smooth curve through the old bank's loudness
+// contour, which keeps the familiar balance (a quieter treble) while removing
+// the string-to-string jumps: worst neighbouring step 1.5 dB, was 7.3 dB.
+// Keyed by sample midi; applies only to the pluck bank. The other technique
+// banks were level-matched as a set during processing.
+const HARP_TRIMS = { 24: 0.75, 27: 0.81, 30: 0.64, 35: 0.92, 39: 0.97, 42: 0.67, 44: 0.77, 47: 1.03, 51: 1.53, 54: 0.99, 59: 1.15, 63: 1.03, 66: 1.01, 71: 0.95, 75: 0.94, 78: 1.07, 83: 0.96, 87: 1.18, 90: 0.77, 95: 0.61, 99: 0.58, 102: 0.48 };
 // Technique picker options, in 2×3 reading order (top row first). Gliss
 // offers only the gliss-suitable techniques, with the pluck bank labelled
 // "Single" (a glissando isn't plucked note-by-note).
@@ -2673,11 +2646,8 @@ export default function HarpGliss() {
       const table = harm ? HARMONIC_MIDIS : xylo ? XYLOPHONIC_MIDIS
         : pdlt ? PDLT_MIDIS : nail ? NAIL_MIDIS : SAMPLE_MIDIS;
       // Zone-locked pick so the wire/gut boundary at 5G|5A is respected
-      // (harmonic keys sound an octave above the string, hence the +12). The
-      // pluck bank adds a second boundary at 5D|5E — it is the only bank that
-      // mixes two harps (see SPLITS_PLUCK).
-      const best = pickSample(table, targetMidi, idx, harm ? 12 : 0,
-        tech === "default" ? SPLITS_PLUCK : SPLITS_ONE_HARP);
+      // (harmonic keys sound an octave above the string, hence the +12).
+      const best = pickSample(table, targetMidi, idx, harm ? 12 : 0, SPLITS_ONE_HARP);
       const rate = (tuningRef.current / 440) * Math.pow(2, (targetMidi - best) / 12);
       const src = ctx.createBufferSource();
       src.buffer = bufs[best];
@@ -4154,7 +4124,7 @@ export default function HarpGliss() {
             <strong>Continuous (Both direction):</strong> <em>Yes</em> ping-pongs seamlessly with no pause and neither turnaround note repeated; <em>No</em> plays one full out-and-back pass, then pauses for the Loop interval before repeating. Each mode remembers its own choice.
           </>)}
           {helpSec("sound", "Sound and tuning", <>
-            The plucked tone is the sampled concert harp from the Versilian Community Sample Library (VCSL, CC0). Harmonics, près de la table, nail, xylophonic, and étouffé are samples recorded on a concert harp by the author (CC0). The reference pitch is adjustable (A = 430 to 450 Hz). In Advanced settings you can set the sostenuto length, which is how long each string rings; it does not affect Étouffé, which manages its own damping. In Live, étouffé notes struck together (including two caught by one finger) ring and damp as one, so octaves and chords work; the next strike damps them.
+            All six techniques, including the plucked tone, are samples recorded on a concert harp by the author (CC0). The reference pitch is adjustable (A = 430 to 450 Hz). In Advanced settings you can set the sostenuto length, which is how long each string rings; it does not affect Étouffé, which manages its own damping. In Live, étouffé notes struck together (including two caught by one finger) ring and damp as one, so octaves and chords work; the next strike damps them.
           </>)}
         </div>
       )}

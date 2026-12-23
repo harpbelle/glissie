@@ -20,7 +20,7 @@ Glissie can be installed as an app from your browser, and works offline once loa
 - **Adjustable tuning**: set the reference pitch anywhere from A = 430 to 450 Hz.
 - **27 preset scale & chord types** (majors, minors, hexatonics, pentatonics, the Japanese scales, the 7th chords, whole tone, and more), each computed for every root that is gliss-possible on a pedal harp.
 - **Save, import, and export** your own custom pedal configurations to share with other users.
-- **Real sampled harp**: plucked tone from VCSL (CC0), plus harmonics, près de la table, nail, xylophonic, and étouffé recorded on a concert harp by the author (CC0), with an adjustable sostenuto wash.
+- **Real sampled harp**: all six techniques recorded on a concert harp by the author (CC0), with an adjustable sostenuto wash.
 - **Light and dark themes**.
 
 ## Notes
@@ -31,7 +31,7 @@ Glissie can be installed as an app from your browser, and works offline once loa
 
 ## Credits
 
-- **Audio**: plucked concert harp from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0 1.0); harmonics, près de la table, nail, xylophonic, and étouffé recorded by Yijun Lin (CC0 1.0).
+- **Audio**: all six techniques recorded on a concert harp by Yijun Lin (CC0 1.0). Earlier versions used plucked samples from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0 1.0).
 - **Code & design**: Yijun Lin, vibe coded with [Claude.ai](https://claude.ai) (Anthropic).
 - **Musical glyphs**: notation symbols extracted from [Bravura](https://github.com/steinbergmedia/bravura) (SIL OFL 1.1).
 - **Display fonts**: Italianno and Ephesis, from Google Fonts (SIL OFL 1.1).
