@@ -31,7 +31,7 @@ Glissie can be installed as an app from your browser, and works offline once loa
 
 ## Credits
 
-- **Audio**: all six techniques recorded on a concert harp by Yijun Lin (CC0 1.0). Earlier versions used plucked samples from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0 1.0).
+- **Audio**: all six techniques recorded on a concert harp by Yijun Lin (CC0 1.0).
 - **Code & design**: Yijun Lin, vibe coded with [Claude.ai](https://claude.ai) (Anthropic).
 - **Musical glyphs**: notation symbols extracted from [Bravura](https://github.com/steinbergmedia/bravura) (SIL OFL 1.1).
 - **Display fonts**: Italianno and Ephesis, from Google Fonts (SIL OFL 1.1).
