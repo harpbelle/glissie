@@ -1870,7 +1870,7 @@ const SCALE_SPEED_CAP = { harm: 4, xylo: 4, pdlt: 4, nail: 4, etouf: 4 };
 // the string-to-string jumps: worst neighbouring step 1.5 dB, was 7.3 dB.
 // Keyed by sample midi; applies only to the pluck bank. The other technique
 // banks were level-matched as a set during processing.
-const HARP_TRIMS = { 24: 0.75, 27: 0.81, 30: 0.64, 35: 0.92, 39: 0.97, 42: 0.67, 44: 0.77, 47: 1.03, 51: 1.53, 54: 0.99, 59: 1.15, 63: 1.03, 66: 1.01, 71: 0.95, 75: 0.94, 78: 1.07, 83: 0.96, 87: 1.18, 90: 0.77, 95: 0.61, 99: 0.58, 102: 0.48 };
+const HARP_TRIMS = { 24: 0.75, 27: 0.81, 30: 0.64, 35: 0.92, 39: 0.80, 42: 0.67, 44: 0.77, 47: 1.03, 51: 1.53, 54: 0.99, 59: 1.15, 63: 1.03, 66: 1.01, 71: 0.95, 75: 0.94, 78: 1.07, 83: 0.96, 87: 1.18, 90: 0.77, 95: 0.61, 99: 0.58, 102: 0.60 };
 // Technique picker options, in 2×3 reading order (top row first). Gliss
 // offers only the gliss-suitable techniques, with the pluck bank labelled
 // "Single" (a glissando isn't plucked note-by-note).
