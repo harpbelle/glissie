@@ -3187,10 +3187,15 @@ export default function HarpGliss() {
     // drag = { kind: "chip", from } | { kind: "btn", note }  (note = string index)
     suppressClickRef.current = false; // clear any stale suppress from a prior drag
     const instant = e.pointerType === "mouse" || drag.kind === "btn";
+    // Capture on the button actually pressed (a chip's ×, or the degree button),
+    // else the chip. The click that follows goes to whichever element holds the
+    // capture, so capturing on the chip stole every mouse click from its ×.
+    // Moves still bubble up to the chip's handlers.
+    const el = e.target.closest("button") || e.currentTarget;
     const d = { ...drag, moved: false, armed: instant, timer: null,
-      startX: e.clientX, startY: e.clientY, pointerId: e.pointerId, el: e.currentTarget };
+      startX: e.clientX, startY: e.clientY, pointerId: e.pointerId, el };
     seqDragRef.current = d;
-    if (instant) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch {} return; }
+    if (instant) { try { el.setPointerCapture(e.pointerId); } catch {} return; }
     d.timer = setTimeout(() => {
       if (seqDragRef.current !== d) return;
       d.armed = true;
@@ -3242,10 +3247,10 @@ export default function HarpGliss() {
     dropPosRef.current = null;
     setDropPos(null);
     if (!drag || !drag.moved || pos == null) return;
-    // Only a button drag is followed by a click (on that button) that must be
-    // swallowed; a chip drag has none, so don't leave the flag set for it.
+    // Swallow the click that follows a drag, or a chip dragged by its × would be
+    // deleted on release. The next pointerdown clears the flag if none comes.
+    suppressClickRef.current = true;
     if (drag.kind === "btn") {
-      suppressClickRef.current = true;
       setCustomSeq(seq => {
         if (seq.length >= CUSTOM_MAX) return seq;
         const at = Math.min(pos, seq.length);
