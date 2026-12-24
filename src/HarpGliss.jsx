@@ -1871,6 +1871,9 @@ const SCALE_SPEED_CAP = { harm: 4, xylo: 4, pdlt: 4, nail: 4, etouf: 4 };
 // Keyed by sample midi; applies only to the pluck bank. The other technique
 // banks were level-matched as a set during processing.
 const HARP_TRIMS = { 24: 0.75, 27: 0.81, 30: 0.64, 35: 0.92, 39: 0.80, 42: 0.67, 44: 0.77, 47: 1.03, 51: 1.53, 54: 0.99, 59: 1.15, 63: 1.03, 66: 1.09, 71: 0.95, 75: 0.94, 78: 1.07, 83: 0.96, 87: 1.18, 90: 0.77, 95: 0.61, 99: 0.58, 102: 0.60 };
+// Nail bank: only the 6E♭ retake needs one (its sharper attack peak left it
+// ~2.6 dB quieter than the take it replaced after peak-normalizing).
+const NAIL_TRIMS = { 38.989: 1.30 };
 // Technique picker options, in 2×3 reading order (top row first). Gliss
 // offers only the gliss-suitable techniques, with the pluck bank labelled
 // "Single" (a glissando isn't plucked note-by-note).
@@ -2652,8 +2655,8 @@ export default function HarpGliss() {
       const src = ctx.createBufferSource();
       src.buffer = bufs[best];
       src.playbackRate.value = rate;
-      // Level-match an out-of-step recording in the pluck bank (see HARP_TRIMS).
-      const vol2 = vol * (tech === "default" ? (HARP_TRIMS[best] || 1) : 1);
+      // Level-match out-of-step recordings (see HARP_TRIMS, NAIL_TRIMS).
+      const vol2 = vol * ((tech === "default" ? HARP_TRIMS[best] : nail ? NAIL_TRIMS[best] : 1) || 1);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(vol2, t + 0.003); // declick only; the 4 ms
