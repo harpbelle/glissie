@@ -2126,6 +2126,12 @@ export default function HarpGliss() {
       ? saved.filter(n => Number.isInteger(n) && n >= 0 && n <= 46).slice(0, CUSTOM_MAX)
       : [];
   });
+  // Which note the 47-string grid's left column holds: 0 = C … 6 = B. Purely a
+  // layout choice (string indices never change); persisted like arpMask.
+  const [gridStart, setGridStart] = useState(() => {
+    const v = loadJSON(LS_SETTINGS, {}).gridStart;
+    return Number.isInteger(v) && v >= 0 && v <= 6 ? v : 0;
+  });
   // Where the next tapped note lands; 0..customSeq.length. Positioned by
   // tapping a CHIP (caret goes before it — a 28px target) or a gap. Starts at
   // the end of a restored sequence so the first tap appends.
@@ -2166,9 +2172,9 @@ export default function HarpGliss() {
     setStorageWarn(ok ? "" : STORAGE_WARN_TEXT);
   }, [userPresets]);
   useEffect(() => {
-    const ok = saveJSON(LS_SETTINGS, { sound: soundSettings, rootSnap, arpMask, customSeq });
+    const ok = saveJSON(LS_SETTINGS, { sound: soundSettings, rootSnap, arpMask, customSeq, gridStart });
     if (!ok) setStorageWarn(STORAGE_WARN_TEXT);
-  }, [soundSettings, rootSnap, arpMask, customSeq]);
+  }, [soundSettings, rootSnap, arpMask, customSeq, gridStart]);
   useEffect(() => { try { localStorage.setItem(LS_DARK, darkMode ? "1" : "0"); } catch {} }, [darkMode]);
   useEffect(() => { document.body.style.backgroundColor = darkMode ? "#1a1a2e" : "#fafafa"; }, [darkMode]);
 
@@ -3367,6 +3373,7 @@ export default function HarpGliss() {
   // (directly above/below) is shared, and only when the touch lands within
   // 3 px of the shared edge or in the 4 px gap itself — a looser zone caught
   // octaves by accident during ordinary playing.
+  const gridPad = (7 - gridStart) % 7; // blank cells before 7C in the bottom row
   const CONTACT_REACH = 7; // px from the neighbour's nearest edge (gap is 4)
   const distToBtn = (el, x, y) => {
     const r = el.getBoundingClientRect();
@@ -4098,7 +4105,7 @@ export default function HarpGliss() {
             <strong>7C and 7D:</strong> On a real concert grand these two strings are not connected to the pedal mechanism and must be pre-tuned by hand. In this app they follow the pedals for convenience.<br/><br/>
             <strong>Snap to root:</strong> When on, pedalling into a configuration that matches a known scale automatically moves the start (and end) notes to that scale's root. Turn it off to pedal around freely without the notes jumping. Choosing a preset from the menu always snaps, regardless of this setting.<br/><br/>
             <strong>Enharmonic doublings:</strong> Some presets (pentatonics, whole tone) set two adjacent strings to the same pitch; e.g. B♯=C. This is how scales of fewer than seven notes are achieved. A few root names (e.g. D♯ major pentatonic, G♭ blues minor) simply name the string the run starts on, where the configuration offers no theoretically cleaner enharmonic root.<br/><br/>
-            <strong>Out-of-order configurations:</strong> Most presets have note pitches in order. A few enharmonic spellings break this: a sharpened E♯ sounds above the following F♭, or a B♯ above the next C♭. The default for each scale always avoids this. Configurations that don't are still kept; the effect can be striking, but are listed last among a root's alternates and marked ⚠ with the pitch class that falls out of order, e.g. ⚠E♯, ⚠B♯, or ⚠E♯,B♯.
+            <strong>Out-of-order configurations:</strong> Most presets have note pitches in order. A few enharmonic spellings break this: a sharpened E♯ sounds above the following F♭, or a B♯ above the next C♭. The default for each scale always avoids this. Configurations that don't are still kept but are listed last among a root's alternates and marked ⚠ with the pitch class that falls out of order, e.g. ⚠E♯, ⚠B♯, or ⚠E♯,B♯.
           </>)}
           {/* Saving applies to pedal configurations only, so it follows the
               pedal section rather than sitting among the playback topics. */}
@@ -4112,7 +4119,7 @@ export default function HarpGliss() {
             <strong>Custom order octaves:</strong> Your pattern repeats in each octave, and the direction buttons set which way those octaves stack: <em>Asc.</em> builds upward from your pattern, <em>Desc.</em> downward. <em>Both</em> bounces over the octaves, so a three octave pass runs first, second, third, second, first; at one octave there is no bounce. The <em>Range</em> choices adapt to how much room your pattern leaves before the edge of the harp, and update as you add or remove notes. A note lying outside the current technique's playable range is shown struck through and is skipped.
           </>)}
           {helpSec("chord", "Chord / Live", <>
-            Displays 47 strings as a grid. In Chord mode, notes are selected, then can be either played as a block chord by default, or arpeggiated by checking <em>Break chord</em>, following the direction buttons and its own speed. Switching the panel to Live turns the grid into a playable interface: click or tap notes to play them immediately, with multi-touch on touch screens.<br/><br/>
+            Displays 47 strings as a grid. In Chord mode, notes are selected, then can be either played as a block chord by default, or arpeggiated by checking <em>Break chord</em>, following the direction buttons and its own speed. Switching the panel to Live turns the grid into a playable interface: click or tap notes to play them immediately, with multi-touch on touch screens. The arrows beside <em>Start from</em> slide the grid so that any note can sit in the left column.<br/><br/>
             <strong>Note limit:</strong> A harpist plays with four fingers of each hand (the little fingers are not used), so only so many strings can be sounded at once. In Chord mode, ticking <em>Enforce: Note limit</em> caps the selection and greys out the rest once you reach the cap; untick it to select freely. The cap depends on the technique, and was set empirically from what the hand can realistically manage rather than by a strict rule.<br/><br/>
             <strong>Hand span limit:</strong> Available when the note limit is enforced. It bounds how far apart the notes in one hand can sit, and how the two hands can split the selection. The reachable spans were calibrated by testing on a real harp rather than computed, and they vary by technique. Strings that no legal two-hand arrangement could still include are greyed out. These figures are approximations rather than strict rules: hands differ from player to player, so treat them as a guide.
           </>)}
@@ -4127,7 +4134,7 @@ export default function HarpGliss() {
             <strong>Continuous (Both direction):</strong> <em>Yes</em> ping-pongs seamlessly with no pause and neither turnaround note repeated; <em>No</em> plays one full out-and-back pass, then pauses for the Loop interval before repeating. Each mode remembers its own choice.
           </>)}
           {helpSec("sound", "Sound and tuning", <>
-            All six techniques, including the plucked tone, are samples recorded on a concert harp by the author (CC0). The reference pitch is adjustable (A = 430 to 450 Hz). In Advanced settings you can set the sostenuto length, which is how long each string rings; it does not affect Étouffé, which manages its own damping. In Live, étouffé notes struck together (including two caught by one finger) ring and damp as one, so octaves and chords work; the next strike damps them.
+            All six techniques are samples recorded on a concert harp by the author (CC0). The reference pitch is adjustable (A = 430 to 450 Hz). In Advanced settings you can set the sostenuto length, which is how long each string rings; it does not affect Étouffé, which manages its own damping. In Live, étouffé notes struck together (including two caught by one finger) ring and damp as one, so octaves and chords work; the next strike damps them.
           </>)}
         </div>
       )}
@@ -4856,10 +4863,29 @@ export default function HarpGliss() {
                 }}>{o}</span>
               ))}
               <span style={{ fontSize:10.5, color:t.text7 }}>low → high</span>
+              {/* Slides the grid sideways a column at a time. Arrows rather than
+                  dragging the grid itself: in Live a drag is a strum. */}
+              <div style={{ display:"flex", alignItems:"center", gap:4, marginLeft:"auto" }}>
+                <span style={{ fontSize:12, color:t.text3 }}>Start from:</span>
+                {[-1, 0, 1].map(d => d === 0 ? (
+                  <span key={d} aria-live="polite" style={{ fontSize:13, fontWeight:700, color:t.text2, minWidth:16, textAlign:"center" }}>
+                    {STRINGS[gridStart].letter}
+                  </span>
+                ) : (
+                  <button key={d} type="button"
+                    aria-label={d < 0 ? "Start the grid one note lower" : "Start the grid one note higher"}
+                    onClick={() => setGridStart(g => (g + d + 7) % 7)}
+                    style={{ ...btn(false), fontSize:10, lineHeight:"16px", padding:"2px 10px" }}>
+                    {d < 0 ? "◀" : "▶"}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {/* 47-string grid: bottom-left = 7C, rising left-to-right then upward.
-                Top row (1C…0G) has 5 strings; spacers keep the columns aligned.
+            {/* 47-string grid, rising left-to-right then upward from 7C. The left
+                column is gridStart's note (default C); spacers before 7C and
+                after 0G keep the columns aligned, so the button above/below is
+                always an octave away. Starting from D, E, F or G takes 8 rows.
                 Selected/greyed styling matches the Scale/Arpeggio degree toggles;
                 the octave colour lives in the thin accent bar along the bottom
                 edge (see legend above). Fixed height + flex centring keep the
@@ -4881,8 +4907,9 @@ export default function HarpGliss() {
                 liveContactStrike(e, null);
               } : undefined}
               style={{ display:"grid", gridTemplateColumns:"repeat(7, 1fr)", gap:4, marginBottom:8 }}>
-              {[6,5,4,3,2,1,0].flatMap(r => {
-                const cells = rng(r * 7, Math.min(r * 7 + 6, 46)).map(i => {
+              {rng(0, Math.ceil((47 + gridPad) / 7) - 1).reverse().flatMap(r =>
+                rng(r * 7 - gridPad, r * 7 - gridPad + 6).map(i => {
+                  if (i < 0 || i > 46) return <div key={`sp${i}`} />;
                   const s = STRINGS[i];
                   // Live: selection styling is suppressed (chordSel persists
                   // silently in the background) and lit = a brief press flash.
@@ -4938,10 +4965,7 @@ export default function HarpGliss() {
                       <span style={{ fontSize:9, opacity: lit ? 0.85 : 0.5, marginRight:0.5 }}>{s.oct}</span>{s.letter}{accSymbol(pedals[s.letter])}
                     </button>
                   );
-                });
-                while (cells.length < 7) cells.push(<div key={`sp-${r}-${cells.length}`} />);
-                return cells;
-              })}
+                }))}
             </div>
             {/* Technique picker — shared by the Chord and Live sub-modes
                 (limits, range gating, and playback all follow it). */}
