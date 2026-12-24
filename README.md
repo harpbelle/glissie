@@ -4,7 +4,7 @@
 
 **A reference for which scales and chords the pedals can set up for a glissando.** The presets come from an exhaustive search of all 2,187 possible pedal settings across 27 scale and chord types. That gives 533 selectable configurations, from 360 unique pedal settings, since some share the same pedals (C major and A natural minor, for example). If a scale or chord isn't listed on a given root (under any spelling), no pedal setting can produce it in standard tuning (C major with all pedals in the middle).
 
-Glissie can be installed as an app from your browser, and works offline once loaded.
+Glissie can be installed as an app from your browser, and works offline once loaded. On iPhone or iPad, open it in Safari, tap **Share**, then **Add to Home Screen**.
 
 ## What it does
 
