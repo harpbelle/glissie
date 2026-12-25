@@ -1930,7 +1930,7 @@ const SCALE_SPEED_CAP = { harm: 4, xylo: 4, pdlt: 4, nail: 4, etouf: 4 };
 // the string-to-string jumps: worst neighbouring step 1.5 dB, was 7.3 dB.
 // Keyed by sample midi; applies only to the pluck bank. The other technique
 // banks were level-matched as a set during processing.
-const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 0.77, 47: 1.41, 51: 1.07, 54: 1.14, 59: 1.43, 63: 1.03, 66: 1.09, 71: 0.95, 75: 0.94, 78: 1.07, 83: 0.96, 87: 1.18, 90: 0.77, 95: 0.61, 99: 0.58, 102: 0.60 };
+const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 0.77, 47: 1.41, 51: 1.02, 54: 1.59, 59: 1.43, 63: 1.03, 66: 1.09, 71: 0.95, 75: 0.94, 78: 1.07, 83: 0.96, 87: 1.18, 90: 0.77, 95: 0.61, 99: 0.58, 102: 0.60 };
 // Nail bank: only the 6E♭ retake needs one (its sharper attack peak left it
 // ~2.6 dB quieter than the take it replaced after peak-normalizing).
 const NAIL_TRIMS = { 38.989: 1.30 };
