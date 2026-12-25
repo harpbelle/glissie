@@ -6,6 +6,66 @@ import { PDLT_SAMPLES, PDLT_MIDIS } from "./samples/pdlt.js";
 import { NAIL_SAMPLES, NAIL_MIDIS } from "./samples/nail.js";
 import { ETOUFFE_SAMPLES, ETOUFFE_MIDIS } from "./samples/etouffe.js";
 
+// ─── APP INSTALL ────────────────────────────────────────────────────────────
+// Chrome and Edge hand the page an install prompt once, soon after load, so
+// it's caught here rather than in the component. preventDefault keeps it for
+// the Install button in Help. Safari and Firefox never send one; the button
+// then shows the menu steps instead.
+let installPrompt = null;
+const installListeners = new Set();
+const isInstalledApp = () =>
+  window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  installPrompt = e;
+});
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  installListeners.forEach(f => f());
+});
+
+// Hidden when already running as the installed app.
+function InstallApp({ buttonStyle, noteColor }) {
+  const [status, setStatus] = useState(""); // "" | "steps" | "done"
+  useEffect(() => {
+    const done = () => setStatus("done");
+    installListeners.add(done);
+    return () => { installListeners.delete(done); };
+  }, []);
+  if (isInstalledApp()) return null;
+  const onClick = async () => {
+    const p = installPrompt;
+    if (!p) { setStatus(s => s === "steps" ? "" : "steps"); return; }
+    installPrompt = null; // each prompt can only be used once
+    try {
+      await p.prompt();
+      const { outcome } = await p.userChoice;
+      if (outcome !== "accepted") setStatus("steps");
+    } catch { setStatus("steps"); }
+  };
+  return (
+    <div style={{ padding:"8px 2px" }}>
+      {status === "done"
+        ? <span>Glissie is installed. Open it from your home screen or app list.</span>
+        : <div style={{ display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
+            <button onClick={onClick} aria-expanded={status === "steps"} style={buttonStyle}>Install app</button>
+            <span style={{ fontSize:13, color:noteColor }}>Works offline, with its own icon</span>
+          </div>}
+      {status === "steps" && (
+        <div style={{ marginTop:8, fontSize:13 }}>
+          You can install Glissie from your browser's menu:
+          <ul style={{ margin:"4px 0", paddingLeft:20 }}>
+            <li><strong>Android (Chrome):</strong> ⋮ menu, then <em>Add to Home screen</em> or <em>Install app</em></li>
+            <li><strong>Computer (Chrome or Edge):</strong> the install icon in the address bar</li>
+            <li><strong>iPhone or iPad (Safari):</strong> <em>Share</em>, then <em>Add to Home Screen</em></li>
+          </ul>
+          If there is no install option, Glissie may already be installed.
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ─── STRING SYSTEM ──────────────────────────────────────────────────────────
 // 47 fixed strings, index 0 (7C, lowest) to 46 (0G, highest).
 // Octave numbers decrease as pitch rises; each octave group starts at F.
@@ -4097,6 +4157,7 @@ export default function HarpGliss() {
           can't hijack the chip-reorder gesture, but this prose stays copyable. */}
       {showHelp && (
         <div className="selectable" style={{ background:t.help, border:`1px solid ${t.helpBdr}`, borderRadius:6, padding:"2px 12px 4px", marginBottom:12, fontSize:14, lineHeight:1.6 }}>
+          <InstallApp buttonStyle={btn(false)} noteColor={t.text4} />
           {helpSec("octaves", "Octave numbering", <>
             Harp octave numbers follow string numbering; they decrease as pitch rises, and each octave begins at F. Ascending from middle: 4C → 4D → 4E → 3F → 3G → 3A → 3B → 3C…
             <StringChart dark={darkMode} wide={wide} />
