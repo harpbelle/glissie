@@ -1928,12 +1928,19 @@ const SCALE_SPEED_CAP = { harm: 4, xylo: 4, pdlt: 4, nail: 4, etouf: 4 };
 // the ear judges in a run) to a smooth curve through the old bank's loudness
 // contour, which keeps the familiar balance (a quieter treble) while removing
 // the string-to-string jumps: worst neighbouring step 1.5 dB, was 7.3 dB.
-// Keyed by sample midi; applies only to the pluck bank. The other technique
-// banks were level-matched as a set during processing.
-const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 0.77, 47: 1.41, 51: 1.02, 54: 1.59, 59: 1.43, 63: 1.03, 66: 1.09, 71: 0.95, 75: 0.94, 78: 1.07, 83: 0.96, 87: 1.18, 90: 0.77, 95: 0.61, 99: 0.58, 102: 0.60 };
-// Nail bank: only the 6E♭ retake needs one (its sharper attack peak left it
-// ~2.6 dB quieter than the take it replaced after peak-normalizing).
-const NAIL_TRIMS = { 38.989: 1.30 };
+// Keyed by sample midi. 4E♭–1C♭ were later eased down by up to 3 dB, by ear, so
+// the treble does not pop out over the warm low strings.
+const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 1.11, 47: 0.98, 51: 0.89, 54: 1.50, 59: 1.43, 63: 0.91, 66: 0.84, 71: 0.67, 75: 0.67, 78: 0.71, 83: 0.71, 87: 0.55, 90: 0.66, 95: 0.57, 99: 0.58, 102: 0.60 };
+// The other techniques, levelled the same way: A-weighted level over the first
+// 300 ms brought onto Pluck's loudness curve, plus each bank's own average offset
+// (so e.g. Xylophonic stays the quieter technique). Keyed by sample midi.
+const TECH_TRIMS = {
+  harm: { 51.028: 1.01, 53.963: 0.74, 55.972: 0.94, 58.968: 0.89, 62.972: 1.17, 65.976: 1.15, 70.959: 1.66, 75.021: 1.07, 78.016: 0.98, 82.985: 0.91, 86.969: 0.76 },
+  pdlt: { 24: 0.84, 26.977: 0.69, 30.067: 0.88, 34.965: 1.10, 39.05: 0.95, 42.014: 1.09, 44.005: 1.22, 47.016: 1.26, 50.971: 0.94, 53.978: 1.20, 58.98: 1.15, 62.978: 1.13, 65.971: 1.38, 70.977: 1.06, 74.995: 0.86, 77.966: 0.93, 82.956: 0.84, 86.963: 1.27, 89.999: 0.76, 94.971: 0.85, 98.942: 0.77, 101.885: 1.26 },
+  nail: { 24.25: 0.78, 27.134: 0.77, 30.169: 0.87, 35.021: 0.89, 38.989: 1.13, 42.072: 0.69, 44.023: 1.02, 47.035: 1.22, 50.986: 1.03, 53.995: 1.38, 58.986: 1.26, 62.993: 1.15, 66.033: 1.09, 70.99: 0.85, 74.974: 0.99, 77.957: 1.00, 82.943: 1.15, 86.958: 1.22, 89.981: 0.97, 95.044: 0.86, 98.946: 1.18, 101.956: 1.10 },
+  xylo: { 44.07: 0.83, 47.1: 1.11, 51.143: 1.28, 54.127: 1.07, 59.052: 1.23, 63.098: 1.12, 66.087: 0.83, 71.104: 0.72, 75.083: 0.78, 78.076: 0.73, 83.0: 1.03, 87.013: 0.86, 90.5: 0.79, 95.45: 1.21, 99.2: 1.39, 102.9: 1.45 },
+  etouf: { 24.131: 0.73, 27.12: 0.89, 30.0588: 0.88, 35.1: 1.18, 39.0505: 0.84, 42.037: 1.03, 44.0352: 0.98, 47.0462: 1.47, 51.0692: 1.65, 54.0152: 1.31, 59.0194: 1.46, 63.0411: 1.12, 66.0517: 1.16, 71.0102: 0.95, 75.0295: 1.08, 78.0517: 0.67, 83.086: 1.11, 87.0784: 0.83, 89.9197: 0.90, 95.0243: 0.62, 99.0134: 0.89, 102.0533: 0.90 },
+};
 // Technique picker options, in 2×3 reading order (top row first). Gliss
 // offers only the gliss-suitable techniques, with the pluck bank labelled
 // "Single" (a glissando isn't plucked note-by-note).
@@ -2680,6 +2687,7 @@ export default function HarpGliss() {
         // throughout, so only the wire/gut boundary applies.
         const best = pickSample(table, targetMidi, idx, 0, SPLITS_ONE_HARP);
         const rate = (tuningRef.current / 440) * Math.pow(2, (targetMidi - best) / 12);
+        const vol2 = vol * ((eBufs ? TECH_TRIMS.etouf : HARP_TRIMS)[best] || 1);
         const src = ctx.createBufferSource();
         src.buffer = bank[best];
         src.playbackRate.value = rate;
@@ -2688,10 +2696,10 @@ export default function HarpGliss() {
         filt.frequency.setValueAtTime(ETOUF_LP_OPEN, t);
         const g = ctx.createGain();
         g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(vol, t + 0.003); // declick only; the 4 ms
+        g.gain.linearRampToValueAtTime(vol2, t + 0.003); // declick only; the 4 ms
         // of run-in left by bufferOnset means this ramp finishes before the
         // attack, so the transient stays sharp instead of being smoothed off.
-        g.gain.setValueAtTime(vol, t + ETOUF_RING);
+        g.gain.setValueAtTime(vol2, t + ETOUF_RING);
         g.gain.exponentialRampToValueAtTime(0.0001, t + ETOUF_RING + ETOUF_DAMP);
         filt.frequency.setValueAtTime(ETOUF_LP_OPEN, t + ETOUF_RING);
         filt.frequency.exponentialRampToValueAtTime(ETOUF_LP_CLOSED, t + ETOUF_RING + ETOUF_DAMP);
@@ -2721,8 +2729,8 @@ export default function HarpGliss() {
       const src = ctx.createBufferSource();
       src.buffer = bufs[best];
       src.playbackRate.value = rate;
-      // Level-match out-of-step recordings (see HARP_TRIMS, NAIL_TRIMS).
-      const vol2 = vol * ((tech === "default" ? HARP_TRIMS[best] : nail ? NAIL_TRIMS[best] : 1) || 1);
+      // Level-match out-of-step recordings (see HARP_TRIMS, TECH_TRIMS).
+      const vol2 = vol * ((tech === "default" ? HARP_TRIMS : TECH_TRIMS[tech])?.[best] || 1);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(vol2, t + 0.003); // declick only; the 4 ms
