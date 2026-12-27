@@ -1930,7 +1930,7 @@ const SCALE_SPEED_CAP = { harm: 4, xylo: 4, pdlt: 4, nail: 4, etouf: 4 };
 // the string-to-string jumps: worst neighbouring step 1.5 dB, was 7.3 dB.
 // Keyed by sample midi. 4E♭–1C♭ were later eased down by up to 3 dB, by ear, so
 // the treble does not pop out over the warm low strings.
-const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 1.11, 47: 0.98, 51: 0.89, 54: 1.50, 59: 1.43, 63: 0.91, 66: 0.84, 71: 0.67, 75: 0.67, 78: 0.71, 83: 0.71, 87: 0.55, 90: 0.66, 95: 0.57, 99: 0.58, 102: 0.60 };
+const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 1.11, 47: 0.98, 51: 0.89, 54: 1.67, 59: 1.43, 63: 0.91, 66: 0.84, 71: 0.67, 75: 0.67, 78: 0.71, 83: 0.71, 87: 0.55, 90: 0.66, 95: 0.57, 99: 0.58, 102: 0.60 };
 // The other techniques, levelled the same way: A-weighted level over the first
 // 300 ms brought onto Pluck's loudness curve, plus each bank's own average offset
 // (so e.g. Xylophonic stays the quieter technique). Keyed by sample midi.
