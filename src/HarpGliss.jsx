@@ -1797,6 +1797,13 @@ const SOUND_DEFAULTS = {
 // counted in notes there, so voices ≈ Sostenuto, at most 60 — which means the
 // cap can never quietly contradict a ring length the user chose.
 const MAX_VOICES = 64;
+// Glissando, doubled strings (e.g. F♯ + G♭): both play the same recording, so
+// the two copies interfere: at some speeds the fundamental cancels while the
+// overtones add up and seem to hang above the other notes. Real strings are
+// never identical, so they do not do this. The earlier note therefore fades
+// over this many seconds as its twin is plucked, leaving only one ringing.
+// Exception: 5G♯ + 5A♭ are two different recordings (wire and gut), so both ring.
+const UNISON_FADE = 0.08;
 // Ramp an AudioParam down to `floor` from wherever it currently sits.
 // cancelAndHoldAtTime is essential and not interchangeable with
 // cancelScheduledValues: the latter *removes* an in-progress ramp, so the
@@ -1930,7 +1937,7 @@ const SCALE_SPEED_CAP = { harm: 4, xylo: 4, pdlt: 4, nail: 4, etouf: 4 };
 // the string-to-string jumps: worst neighbouring step 1.5 dB, was 7.3 dB.
 // Keyed by sample midi. 4E♭–1C♭ were later eased down by up to 3 dB, by ear, so
 // the treble does not pop out over the warm low strings.
-const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 1.11, 47: 0.98, 51: 0.89, 54: 1.67, 59: 1.43, 63: 0.91, 66: 0.84, 71: 0.67, 75: 0.67, 78: 0.71, 83: 0.71, 87: 0.55, 90: 0.66, 95: 0.57, 99: 0.58, 102: 0.60 };
+const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 1.11, 47: 0.98, 51: 0.89, 54: 1.68, 59: 1.43, 63: 0.91, 66: 0.84, 71: 0.67, 75: 0.67, 78: 0.71, 83: 0.71, 87: 0.55, 90: 0.66, 95: 0.57, 99: 0.58, 102: 0.60 };
 // The other techniques, levelled the same way: A-weighted level over the first
 // 300 ms brought onto Pluck's loudness curve, plus each bank's own average offset
 // (so e.g. Xylophonic stays the quieter technique). Keyed by sample midi.
@@ -2387,6 +2394,9 @@ export default function HarpGliss() {
   // playback so the attack lands on the tap rather than ~15-35 ms after it.
   const samplesRef = useRef({ buffers: null, loading: false, onsets: {} });
   const voicesRef = useRef([]); // active { src, gain, endsAt } for voice-stealing
+  // Glissando only: pitch → the voice last sounded at that pitch on a doubled
+  // string pair (see UNISON_FADE).
+  const unisonRef = useRef(new Map());
   // Étouffé's currently sounding GROUP of voices ({ idx, src, gain, filt }).
   // Not monophonic: étouffé octaves and chords are idiomatic, so notes struck
   // together (one finger across two buttons, or several fingers landing within
@@ -2753,7 +2763,26 @@ export default function HarpGliss() {
 
       // ── Voice-stealing (fixed MAX_VOICES safety net, not a user setting) ──
       const pool = voicesRef.current;
-      pool.push({ src, gain: g, startsAt: t, endsAt: t + tail });
+      const voice = { src, gain: g, startsAt: t, endsAt: t + tail };
+      pool.push(voice);
+      if (isGliss) {
+        const at = (j) => STRINGS[j] && STRINGS[j].midi + pedalsRef.current[STRINGS[j].letter];
+        if (at(idx - 1) === targetMidi || at(idx + 1) === targetMidi) {
+          const prev = unisonRef.current.get(targetMidi);
+          if (prev && prev.sample === best && prev.voice.startsAt < t && prev.voice.endsAt > t + UNISON_FADE) {
+            const pg = prev.voice.gain.gain;
+            // Set the level explicitly while the note is still at full volume:
+            // Chrome's cancelAndHoldAtTime leaves no anchor on a flat stretch, so
+            // the fade would begin back at the pluck instead of here.
+            if (t < prev.fadeAt) { pg.cancelScheduledValues(t); pg.setValueAtTime(prev.level, t); }
+            else if (pg.cancelAndHoldAtTime) pg.cancelAndHoldAtTime(t);
+            pg.exponentialRampToValueAtTime(0.0001, t + UNISON_FADE);
+            prev.voice.src.stop(t + UNISON_FADE + 0.02);
+            prev.voice.endsAt = t + UNISON_FADE;
+          }
+          unisonRef.current.set(targetMidi, { voice, sample: best, level: vol2, fadeAt: t + tail - fade });
+        }
+      }
       const now = ctx.currentTime;
       while (pool.length && pool[0].endsAt <= now) pool.shift(); // drop finished
       while (pool.length > MAX_VOICES) {
@@ -2799,6 +2828,7 @@ export default function HarpGliss() {
     // Let ringing voices fade naturally, but drop our references so the pool
     // starts clean on the next play.
     voicesRef.current = [];
+    unisonRef.current = new Map();
     setPlaying(false);
     setCurrentIdx(null);
   }, []);
