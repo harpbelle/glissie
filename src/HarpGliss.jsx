@@ -1937,7 +1937,7 @@ const SCALE_SPEED_CAP = { harm: 4, xylo: 4, pdlt: 4, nail: 4, etouf: 4 };
 // the string-to-string jumps: worst neighbouring step 1.5 dB, was 7.3 dB.
 // Keyed by sample midi. 4E♭–1C♭ were later eased down by up to 3 dB, by ear, so
 // the treble does not pop out over the warm low strings.
-const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 1.11, 47: 0.98, 51: 0.89, 54: 1.68, 59: 1.43, 63: 0.91, 66: 0.84, 71: 0.67, 75: 0.67, 78: 0.71, 83: 0.71, 87: 0.55, 90: 0.66, 95: 0.57, 99: 0.58, 102: 0.60 };
+const HARP_TRIMS = { 24: 0.74, 27: 0.84, 30: 0.71, 35: 0.71, 39: 0.78, 42: 0.67, 44: 1.11, 47: 0.98, 51: 0.89, 54: 1.68, 59: 1.43, 63: 0.91, 66: 0.84, 71: 0.67, 75: 0.67, 78: 0.71, 83: 0.71, 87: 0.55, 90: 0.70, 95: 0.52, 99: 0.54, 102: 0.60 };
 // The other techniques, levelled the same way: A-weighted level over the first
 // 300 ms brought onto Pluck's loudness curve, plus each bank's own average offset
 // (so e.g. Xylophonic stays the quieter technique). Keyed by sample midi.
@@ -1948,6 +1948,43 @@ const TECH_TRIMS = {
   xylo: { 44.07: 0.83, 47.1: 1.11, 51.143: 1.28, 54.127: 1.07, 59.052: 1.23, 63.098: 1.12, 66.087: 0.83, 71.104: 0.72, 75.083: 0.78, 78.076: 0.73, 83.0: 1.03, 87.013: 0.86, 90.5: 0.79, 95.45: 1.21, 99.2: 1.39, 102.9: 1.45 },
   etouf: { 24.131: 0.73, 27.12: 0.89, 30.0588: 0.88, 35.1: 1.18, 39.0505: 0.84, 42.037: 1.03, 44.0352: 0.98, 47.0462: 1.47, 51.0692: 1.65, 54.0152: 1.31, 59.0194: 1.46, 63.0411: 1.12, 66.0517: 1.16, 71.0102: 0.95, 75.0295: 1.08, 78.0517: 0.67, 83.086: 1.11, 87.0784: 0.83, 89.9197: 0.90, 95.0243: 0.62, 99.0134: 0.89, 102.0533: 0.90 },
 };
+// Low-string boost (Advanced settings, 0–100 %, default 0 = the balance above).
+// Small speakers cannot play low tones, so warm low strings lose far more level
+// there than the treble does. A web page cannot find out what a speaker can do,
+// so the player sets the amount by ear and each device remembers its own.
+// SPEAKER_LOSS = dB each sample loses (A-weighted, first 300 ms, after its trim)
+// through a 600 Hz, 12 dB/octave roll-off; re-measure it when a sample changes.
+// At 100 % each note gets its loss back, less LOW_BOOST_OFFSET.
+const LOW_BOOST_OFFSET = 2;
+const SPEAKER_LOSS = {
+  default: { 24: 5.7, 27: 6.1, 30: 7.7, 35: 6.9, 39: 8.6, 42: 5.8, 44: 9.9, 47: 6.6, 51: 5.9, 54: 8.8, 59: 11.1, 63: 10.0, 66: 7.3, 71: 4.9, 75: 2.6, 78: 1.5, 83: 0.6, 87: 0.2, 90: 0.1, 95: 0.0, 99: 0.0, 102: 0.0 },
+  harm: { 51.028: 9.3, 53.963: 4.2, 55.972: 8.0, 58.968: 5.4, 62.972: 6.8, 65.976: 7.1, 70.959: 3.2, 75.021: 2.3, 78.016: 1.4, 82.985: 0.4, 86.969: 0.2 },
+  pdlt: { 24: 2.2, 26.977: 2.7, 30.067: 5.3, 34.965: 2.4, 39.05: 3.1, 42.014: 2.0, 44.005: 3.5, 47.016: 3.1, 50.971: 1.0, 53.978: 2.3, 58.98: 1.4, 62.978: 1.3, 65.971: 1.2, 70.977: 1.8, 74.995: 0.9, 77.966: 0.7, 82.956: 0.3, 86.963: 0.2, 89.999: 0.1, 94.971: 0.0, 98.942: 0.0, 101.885: 0.0 },
+  nail: { 24.25: 1.5, 27.134: 2.7, 30.169: 4.9, 35.021: 3.7, 38.989: 3.4, 42.072: 2.0, 44.023: 3.1, 47.035: 2.4, 50.986: 1.6, 53.995: 2.4, 58.986: 2.3, 62.993: 2.7, 66.033: 3.5, 70.99: 0.4, 74.974: 0.6, 77.957: 0.8, 82.943: 0.1, 86.958: 0.1, 89.981: 0.0, 95.044: 0.0, 98.946: 0.0, 101.956: 0.0 },
+  xylo: { 44.07: 8.0, 47.1: 8.0, 51.143: 7.3, 54.127: 4.8, 59.052: 7.4, 63.098: 6.7, 66.087: 7.8, 71.104: 4.6, 75.083: 2.4, 78.076: 1.4, 83.0: 0.6, 87.013: 0.2, 90.5: 0.1, 95.45: 0.0, 99.2: 0.0, 102.9: 0.0 },
+  etouf: { 24.131: 4.8, 27.12: 7.4, 30.0588: 9.0, 35.1: 9.4, 39.0505: 13.4, 42.037: 5.3, 44.0352: 5.0, 47.0462: 4.9, 51.0692: 7.6, 54.0152: 5.1, 59.0194: 6.3, 63.0411: 7.2, 66.0517: 6.7, 71.0102: 4.9, 75.0295: 2.0, 78.0517: 1.3, 83.086: 0.3, 87.0784: 0.1, 89.9197: 0.1, 95.0243: 0.0, 99.0134: 0.0, 102.0533: 0.0 },
+};
+// Master-chain settings for the boost. Raising the lows alone overdrove the soft
+// clipper (static on a phone), so with the boost on: tones too deep for a small
+// speaker are cut (two highpass stages = 24 dB/octave), and the compressor works
+// harder. Its automatic make-up gain keeps the treble level while the lows gain
+// ~5 dB. A 350 Hz cut was cleaner still but cancelled the boost on a real phone.
+// percent = 0 gives exactly the normal chain: the second stage is then a peaking
+// filter at 0 dB, which passes sound through untouched (an idle highpass does not).
+function lowBoostChain(percent) {
+  const p = percent / 100, f = Math.min(1, percent / 40);
+  return {
+    cut1: 30 + 170 * f, q1: 1 - 6.3 * f,        // Hz, dB
+    type2: percent ? "highpass" : "peaking", cut2: percent ? 30 + 170 * f : 1000, q2: percent ? 2.3 : 1,
+    threshold: -14 - 8 * p, ratio: 3 + 5 * p, attack: 0.003 - 0.002 * p,
+    pre: Math.pow(10, -p / 20) / 3,
+  };
+}
+function lowBoostGain(percent, tech, key) {
+  if (!percent) return 1;
+  const loss = SPEAKER_LOSS[tech]?.[key] ?? 0;
+  return Math.pow(10, (percent / 100) * (loss - LOW_BOOST_OFFSET) / 20);
+}
 // Technique picker options, in 2×3 reading order (top row first). Gliss
 // offers only the gliss-suitable techniques, with the pluck bank labelled
 // "Single" (a glissando isn't plucked note-by-note).
@@ -2206,6 +2243,14 @@ export default function HarpGliss() {
     const v = loadJSON(LS_SETTINGS, {}).gridStart;
     return Number.isInteger(v) && v >= 0 && v <= 6 ? v : 0;
   });
+  // Low-string boost in percent (see SPEAKER_LOSS). One value for every mode and
+  // technique, because it describes the device, not the music.
+  const [lowBoost, setLowBoost] = useState(() => {
+    const v = loadJSON(LS_SETTINGS, {}).lowBoost;
+    return Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+  });
+  const lowBoostRef = useRef(lowBoost);
+  useEffect(() => { lowBoostRef.current = lowBoost; }, [lowBoost]);
   // Where the next tapped note lands; 0..customSeq.length. Positioned by
   // tapping a CHIP (caret goes before it — a 28px target) or a gap. Starts at
   // the end of a restored sequence so the first tap appends.
@@ -2246,9 +2291,9 @@ export default function HarpGliss() {
     setStorageWarn(ok ? "" : STORAGE_WARN_TEXT);
   }, [userPresets]);
   useEffect(() => {
-    const ok = saveJSON(LS_SETTINGS, { sound: soundSettings, rootSnap, arpMask, customSeq, gridStart });
+    const ok = saveJSON(LS_SETTINGS, { sound: soundSettings, rootSnap, arpMask, customSeq, gridStart, lowBoost });
     if (!ok) setStorageWarn(STORAGE_WARN_TEXT);
-  }, [soundSettings, rootSnap, arpMask, customSeq, gridStart]);
+  }, [soundSettings, rootSnap, arpMask, customSeq, gridStart, lowBoost]);
   useEffect(() => { try { localStorage.setItem(LS_DARK, darkMode ? "1" : "0"); } catch {} }, [darkMode]);
   useEffect(() => { document.body.style.backgroundColor = darkMode ? "#1a1a2e" : "#fafafa"; }, [darkMode]);
 
@@ -2433,6 +2478,17 @@ export default function HarpGliss() {
     };
   }, []);
 
+  // Move the live audio chain when the boost slider moves (glided, so no zipper).
+  useEffect(() => {
+    const a = audioRef.current;
+    if (!a) return; // getAudio reads the ref when it first builds the chain
+    const lb = lowBoostChain(lowBoost), now = a.ctx.currentTime;
+    a.hp2.type = lb.type2;
+    for (const [param, v] of [
+      [a.dest.frequency, lb.cut1], [a.dest.Q, lb.q1], [a.hp2.frequency, lb.cut2], [a.hp2.Q, lb.q2],
+      [a.comp.threshold, lb.threshold], [a.comp.ratio, lb.ratio], [a.comp.attack, lb.attack], [a.pre.gain, lb.pre],
+    ]) param.setTargetAtTime(v, now, 0.02);
+  }, [lowBoost]);
   function getAudio() {
     if (!audioRef.current) {
       // Desktop gets "interactive" (smallest buffer, promptest Live taps).
@@ -2465,11 +2521,17 @@ export default function HarpGliss() {
       // notes produced. The soft clipper is the piece that actually fixes it.
       const hp = ctx.createBiquadFilter(); // rumble below the harp's range only
       hp.type = "highpass";                // wastes headroom, so drop it first
-      hp.frequency.value = 30;
+      const lb = lowBoostChain(lowBoostRef.current); // the normal chain unless boosted
+      hp.frequency.value = lb.cut1;
+      hp.Q.value = lb.q1;
+      const hp2 = ctx.createBiquadFilter(); // only does anything with the boost on
+      hp2.type = lb.type2;
+      hp2.frequency.value = lb.cut2;
+      hp2.Q.value = lb.q2;
       const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -14;
-      comp.ratio.value = 3;
-      comp.attack.value = 0.003;
+      comp.threshold.value = lb.threshold; // -14
+      comp.ratio.value = lb.ratio; // 3
+      comp.attack.value = lb.attack; // 0.003
       comp.release.value = 0.25;
       // tanh saturation: near-linear below about half scale, so a single note
       // or a small chord is untouched, then it bends smoothly toward 1.0
@@ -2477,7 +2539,7 @@ export default function HarpGliss() {
       // pair behave as tanh(x) over inputs up to 3.0. Measured after this:
       // zero clipped samples at 24 voices, RMS within ~0.7 dB of before.
       const pre = ctx.createGain();
-      pre.gain.value = 1 / 3;
+      pre.gain.value = lb.pre; // ⅓
       const shaper = ctx.createWaveShaper();
       const N = 2048, curve = new Float32Array(N);
       for (let i = 0; i < N; i++) curve[i] = Math.tanh(3 * (i * 2 / (N - 1) - 1));
@@ -2486,9 +2548,9 @@ export default function HarpGliss() {
       // tanh is a smooth curve whose harmonics fall away quickly, so the extra
       // pass only bought CPU cost — which is exactly what a phone lacks.
       shaper.oversample = "2x";
-      hp.connect(comp); comp.connect(pre); pre.connect(shaper);
+      hp.connect(hp2); hp2.connect(comp); comp.connect(pre); pre.connect(shaper);
       shaper.connect(ctx.destination);
-      audioRef.current = { ctx, dest: hp };
+      audioRef.current = { ctx, dest: hp, hp2, comp, pre };
     }
     if (audioRef.current.ctx.state === "suspended") audioRef.current.ctx.resume();
     return audioRef.current;
@@ -2697,7 +2759,8 @@ export default function HarpGliss() {
         // throughout, so only the wire/gut boundary applies.
         const best = pickSample(table, targetMidi, idx, 0, SPLITS_ONE_HARP);
         const rate = (tuningRef.current / 440) * Math.pow(2, (targetMidi - best) / 12);
-        const vol2 = vol * ((eBufs ? TECH_TRIMS.etouf : HARP_TRIMS)[best] || 1);
+        const vol2 = vol * ((eBufs ? TECH_TRIMS.etouf : HARP_TRIMS)[best] || 1)
+          * lowBoostGain(lowBoostRef.current, eBufs ? "etouf" : "default", best);
         const src = ctx.createBufferSource();
         src.buffer = bank[best];
         src.playbackRate.value = rate;
@@ -2740,7 +2803,8 @@ export default function HarpGliss() {
       src.buffer = bufs[best];
       src.playbackRate.value = rate;
       // Level-match out-of-step recordings (see HARP_TRIMS, TECH_TRIMS).
-      const vol2 = vol * ((tech === "default" ? HARP_TRIMS : TECH_TRIMS[tech])?.[best] || 1);
+      const vol2 = vol * ((tech === "default" ? HARP_TRIMS : TECH_TRIMS[tech])?.[best] || 1)
+        * lowBoostGain(lowBoostRef.current, tech, best);
       const g = ctx.createGain();
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(vol2, t + 0.003); // declick only; the 4 ms
@@ -3673,6 +3737,7 @@ export default function HarpGliss() {
     setTuning(440);
     setTuningField("440");
     setSoundSettings(initSoundSettings(null));
+    setLowBoost(0);
     setRootSnap(true);
     setArpMask([true, true, true, true, true, true, true, true]);
     cycleDirRef.current = {};
@@ -5258,6 +5323,16 @@ export default function HarpGliss() {
                   Étouffé ignores this: each group rings only until you damp it by playing again.
                 </div>
               )}
+              <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:4 }}>
+                <label htmlFor="low-boost" style={{ fontSize:12, color:t.text3, width:130, whiteSpace:"nowrap" }}>
+                  Low-string boost: {lowBoost ? `${lowBoost}%` : "off"}
+                </label>
+                <input id="low-boost" type="range" min={0} max={100} step={5} value={lowBoost}
+                  onChange={e => setLowBoost(Number(e.target.value))} style={{ flex:1 }}/>
+              </div>
+              <div style={{ fontSize:10.5, color:t.text7, marginBottom:12 }}>
+                For speakers where the lower strings sound too soft. Turn it until the lower and higher octaves sound even. Applies to every mode.
+              </div>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", paddingTop:8, borderTop:`1px solid ${t.ylwDiv}` }}>
                 <span style={{ fontSize:11, color:t.ylwTx4 }}>
                   {isG
@@ -5265,7 +5340,7 @@ export default function HarpGliss() {
                     : <>Default for this mode: {SOUND_DEFAULTS[mode].tail.toFixed(1)} s.</>}
                 </span>
                 <button
-                  onClick={() => setSound({ ...SOUND_DEFAULTS[mode] })}
+                  onClick={() => { setSound({ ...SOUND_DEFAULTS[mode] }); setLowBoost(0); }}
                   style={{ ...btn(false), fontSize:11, padding:"3px 10px" }}
                 >
                   Reset these
