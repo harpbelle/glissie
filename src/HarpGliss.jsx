@@ -5320,7 +5320,7 @@ export default function HarpGliss() {
                   doesn't offer the technique. */}
               {!isG && (
                 <div style={{ fontSize:10.5, color:t.text7, marginBottom:12 }}>
-                  Étouffé ignores this: each group rings only until you damp it by playing again.
+                  This setting does not apply for Étouffé, where playing the next note dampens the previous.
                 </div>
               )}
               <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:4 }}>
@@ -5331,7 +5331,7 @@ export default function HarpGliss() {
                   onChange={e => setLowBoost(Number(e.target.value))} style={{ flex:1 }}/>
               </div>
               <div style={{ fontSize:10.5, color:t.text7, marginBottom:12 }}>
-                For speakers where the lower strings sound too soft. Turn it until the lower and higher octaves sound even. Applies to every mode.
+                For speakers where the lower strings sound too soft. Adjust the slider until the lower and higher octaves sound even. Applies to every mode.
               </div>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", paddingTop:8, borderTop:`1px solid ${t.ylwDiv}` }}>
                 <span style={{ fontSize:11, color:t.ylwTx4 }}>
